@@ -14,8 +14,29 @@ namespace SkyCD.Plugin.Metadata.Volume;
 /// no capture, so a genuinely reported zero serial is never stored as a failure and a failure never fabricates
 /// a placeholder. The plugin degrades to a no-op on unsupported platforms.
 /// </summary>
-public sealed class VolumeSerialPlugin : IMediaTargetMetadataCapability
+public sealed class VolumeSerialPlugin : IMetadataGatherer
 {
+    public string SourceId => "SkyCD.Plugin.VolumeSerial";
+    public string DisplayName => "Volume Serial";
+    public MetadataGatheringScope Scopes => MetadataGatheringScope.Target;
+    public MediaTargetDescriptor TargetDescriptor => Descriptor;
+
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input) =>
+        input.MediaRoot is { } mediaRoot && Supports(mediaRoot);
+
+    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
+        IDictionary<string, string> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Success(SourceId, null, NoFacts));
+
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
+        IDictionary<string, string> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
+    {
+        var data = await CaptureAsync(input.MediaRoot!, input.Progress, cancellationToken).ConfigureAwait(false);
+        return new MetadataGatheringResult(SourceId, null, true, NoFacts, null) { TargetCapture = data };
+    }
+
+    private static readonly IReadOnlyDictionary<string, string> NoFacts = new Dictionary<string, string>();
+
     private readonly IVolumeSerialApi api;
 
     public VolumeSerialPlugin()
