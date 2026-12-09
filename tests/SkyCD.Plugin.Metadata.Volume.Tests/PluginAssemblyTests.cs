@@ -1,5 +1,5 @@
 using System.Reflection;
-using SkyCD.Testing;
+using SkyCD.SDK.Capabilities.Media;
 using Xunit;
 
 namespace SkyCD.Plugin.Metadata.Volume.Tests;
@@ -9,8 +9,8 @@ public sealed class PluginAssemblyTests
     [Fact]
     public void AssemblyExposesPluginCapabilities()
     {
-        var metadata = PluginAssemblyMetadata.Inspect(Assembly.Load("SkyCD.Plugin.Metadata.Volume"));
+        var assembly = Assembly.Load("SkyCD.Plugin.Metadata.Volume");
 
-        Assert.NotEmpty(metadata.CapabilityTypes);
+        Assert.Contains(assembly.GetExportedTypes(), type => typeof(IMetadataGatherer).IsAssignableFrom(type));
     }
 }

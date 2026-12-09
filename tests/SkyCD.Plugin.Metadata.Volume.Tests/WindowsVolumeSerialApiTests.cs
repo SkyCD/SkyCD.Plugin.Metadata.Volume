@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
-using SkyCD.TestSupport;
 using Xunit;
 using SkyCD.Plugin.Metadata.Volume.Models;
 using SkyCD.Plugin.Metadata.Volume.Sources;
@@ -21,14 +20,13 @@ public sealed class WindowsVolumeSerialApiTests
         }
 
         const uint semNoOpenFileErrorBox = 0x8000;
-        using var workspace = new TestWorkspace();
         var originalMode = GetThreadErrorMode();
         try
         {
             Assert.True(SetThreadErrorMode(originalMode | semNoOpenFileErrorBox, out _));
             var expectedMode = GetThreadErrorMode();
             var root = missingVolume
-                ? workspace.GetPath("missing-volume")
+                ? Path.Combine(Path.GetTempPath(), "missing-volume-" + Guid.NewGuid().ToString("N"))
                 : Path.GetPathRoot(Path.GetTempPath())!;
 
             var success = new WindowsVolumeSerialApi().TryGetVolumeSerial(root, out _);
@@ -93,8 +91,7 @@ public sealed class WindowsVolumeSerialApiTests
         }
 
         var api = new WindowsVolumeSerialApi();
-        using var workspace = new TestWorkspace();
-        var missing = workspace.GetPath("missing-volume");
+        var missing = Path.Combine(Path.GetTempPath(), "missing-volume-" + Guid.NewGuid().ToString("N"));
 
         Assert.False(api.TryGetVolumeSerial(missing, out var serial));
         Assert.Equal(0u, serial);

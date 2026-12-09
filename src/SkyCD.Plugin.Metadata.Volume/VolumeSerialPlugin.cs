@@ -21,21 +21,12 @@ public sealed class VolumeSerialPlugin : IMetadataGatherer
     public MetadataGatheringScope Scopes => MetadataGatheringScope.Target;
     public MediaTargetDescriptor TargetDescriptor => Descriptor;
 
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input) =>
-        input.MediaRoot is { } mediaRoot && Supports(mediaRoot);
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
+        IDictionary<string, object> properties) => input.MediaRoot is { } mediaRoot && Supports(mediaRoot);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, CancellationToken cancellationToken) =>
-        Task.FromResult(MetadataGatheringResult.Success(SourceId, null, NoFacts));
-
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
-    {
-        var data = await CaptureAsync(input.MediaRoot!, input.Progress, cancellationToken).ConfigureAwait(false);
-        return new MetadataGatheringResult(SourceId, null, true, NoFacts, null) { TargetCapture = data };
-    }
-
-    private static readonly IReadOnlyDictionary<string, string> NoFacts = new Dictionary<string, string>();
+        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
     private readonly IVolumeSerialApi api;
 
@@ -53,23 +44,20 @@ public sealed class VolumeSerialPlugin : IMetadataGatherer
 
     public bool Supports(MediaTarget target) => target.Kind is MediaTargetKind.Volume or MediaTargetKind.OpticalDisc;
 
-    public Task<MediaTargetCapture?> CaptureAsync(MediaTarget target, IProgress<MediaProgress>? progress,
-        CancellationToken cancellationToken)
+    public Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
+        MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(target);
         cancellationToken.ThrowIfCancellationRequested();
-        if (!api.IsSupported || string.IsNullOrWhiteSpace(target.Location)
-            || !api.TryGetVolumeSerial(target.Location, out var volumeSerial))
-        {
-            return Task.FromResult<MediaTargetCapture?>(null);
-        }
+        if (!api.IsSupported || input.MediaRoot is not { } mediaRoot || !Supports(mediaRoot) ||
+            string.IsNullOrWhiteSpace(mediaRoot.Location) || !api.TryGetVolumeSerial(mediaRoot.Location, out var serial))
+            return Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
         cancellationToken.ThrowIfCancellationRequested();
-        return Task.FromResult<MediaTargetCapture?>(new MediaTargetCapture(VolumeSerialSchema.Metadata,
-            [
-                new MediaMetadataValue(VolumeSerialSchema.VolumeSerialNumber, MediaMetadataType.Text,
-                    Text: VolumeSerialSchema.Format(volumeSerial))
-            ]));
+        properties[VolumeSerialSchema.VolumeSerialNumber] = VolumeSerialSchema.Format(serial);
+        return Task.FromResult(MetadataGatheringResult.Success(SourceId) with
+        {
+            TargetCapture = new MediaTargetCapture(VolumeSerialSchema.Metadata)
+        });
     }
 
     private static IVolumeSerialApi CreateDefaultApi()
