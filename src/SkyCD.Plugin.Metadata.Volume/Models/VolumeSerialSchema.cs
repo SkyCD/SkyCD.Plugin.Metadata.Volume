@@ -21,7 +21,7 @@ public static class VolumeSerialSchema
 
     public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
-        new MediaMetadataField(VolumeSerialNumber, MediaMetadataType.Text)
+        new MediaMetadataField(VolumeSerialNumber)
     ]);
 
     /// <summary>Formats the 32-bit serial in the documented, lossless <c>XXXX-XXXX</c> display form.</summary>

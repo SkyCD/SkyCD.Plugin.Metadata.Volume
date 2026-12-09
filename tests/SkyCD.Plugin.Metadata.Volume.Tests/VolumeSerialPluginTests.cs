@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
@@ -25,9 +26,14 @@ public sealed class VolumeSerialPluginTests
         }
     }
 
-    private static async Task<MediaTargetCapture?> CaptureAsync(VolumeSerialPlugin plugin,
-        CancellationToken cancellationToken = default) =>
-        await plugin.CaptureAsync(Volume, progress: null, cancellationToken);
+    private static async Task<(MetadataGatheringResult Result, Dictionary<string, object> Properties)> GatherAsync(
+        VolumeSerialPlugin plugin, MediaTarget? root, CancellationToken cancellationToken = default)
+    {
+        using var input = new MetadataGatheringInput { MediaRoot = root };
+        var properties = new Dictionary<string, object>();
+        var result = await plugin.GatherAsync(MetadataTarget.Text("volume"), properties, input, cancellationToken);
+        return (result, properties);
+    }
 
     [Fact]
     public async Task Capture_KnownSerial_StoresLosslessDisplayForm()
@@ -35,12 +41,12 @@ public sealed class VolumeSerialPluginTests
         var api = new FakeVolumeSerialApi(true, true, 0x1234ABCDu);
         var plugin = new VolumeSerialPlugin(api);
 
-        var capture = await CaptureAsync(plugin);
-        var value = Assert.Single(Assert.IsType<MediaTargetCapture>(capture).Values);
+        var (result, properties) = await GatherAsync(plugin, Volume);
+        Assert.True(result.Succeeded);
+        var value = Assert.Single(properties);
 
         Assert.Equal(VolumeSerialSchema.VolumeSerialNumber, value.Key);
-        Assert.Equal(MediaMetadataType.Text, value.Type);
-        Assert.Equal("1234-ABCD", value.Text);
+        Assert.Equal("1234-ABCD", Assert.IsType<string>(value.Value));
         Assert.Equal("E:\\", api.RequestedRootPath);
     }
 
@@ -49,9 +55,10 @@ public sealed class VolumeSerialPluginTests
     {
         var plugin = new VolumeSerialPlugin(new FakeVolumeSerialApi(true, true, 0u));
 
-        var capture = Assert.IsType<MediaTargetCapture>(await CaptureAsync(plugin));
+        var (result, properties) = await GatherAsync(plugin, Volume);
 
-        Assert.Equal("0000-0000", Assert.Single(capture.Values).Text);
+        Assert.True(result.Succeeded);
+        Assert.Equal("0000-0000", Assert.Single(properties).Value);
     }
 
     [Fact]
@@ -59,11 +66,12 @@ public sealed class VolumeSerialPluginTests
     {
         var plugin = new VolumeSerialPlugin(new FakeVolumeSerialApi(true, true, uint.MaxValue));
 
-        var capture = Assert.IsType<MediaTargetCapture>(await CaptureAsync(plugin));
-        var value = Assert.Single(capture.Values);
+        var (result, properties) = await GatherAsync(plugin, Volume);
+        Assert.True(result.Succeeded);
+        var value = Assert.Single(properties);
 
-        Assert.Equal("FFFF-FFFF", value.Text);
-        Assert.True(VolumeSerialSchema.TryParse(value.Text, out var parsed));
+        Assert.Equal("FFFF-FFFF", Assert.IsType<string>(value.Value));
+        Assert.True(VolumeSerialSchema.TryParse(Assert.IsType<string>(value.Value), out var parsed));
         Assert.Equal(uint.MaxValue, parsed);
     }
 
@@ -72,7 +80,9 @@ public sealed class VolumeSerialPluginTests
     {
         var plugin = new VolumeSerialPlugin(new FakeVolumeSerialApi(true, false, 0u));
 
-        Assert.Null(await CaptureAsync(plugin));
+        var (result, properties) = await GatherAsync(plugin, Volume);
+        Assert.True(result.Skipped);
+        Assert.Empty(properties);
     }
 
     [Fact]
@@ -80,7 +90,9 @@ public sealed class VolumeSerialPluginTests
     {
         var plugin = new VolumeSerialPlugin(new FakeVolumeSerialApi(false, true, 0x1234ABCDu));
 
-        Assert.Null(await CaptureAsync(plugin));
+        var (result, properties) = await GatherAsync(plugin, Volume);
+        Assert.True(result.Skipped);
+        Assert.Empty(properties);
     }
 
     [Fact]
@@ -99,8 +111,9 @@ public sealed class VolumeSerialPluginTests
         var api = new FakeVolumeSerialApi(true, true, 0x1234ABCDu);
         var plugin = new VolumeSerialPlugin(api);
 
-        Assert.Null(await plugin.CaptureAsync(Volume with { Location = null }, progress: null,
-            CancellationToken.None));
+        var (result, properties) = await GatherAsync(plugin, Volume with { Location = null });
+        Assert.True(result.Skipped);
+        Assert.Empty(properties);
         Assert.Null(api.RequestedRootPath);
     }
 
@@ -112,16 +125,17 @@ public sealed class VolumeSerialPluginTests
         var plugin = new VolumeSerialPlugin(new FakeVolumeSerialApi(true, true, 1u));
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            plugin.CaptureAsync(Volume, progress: null, cancellation.Token));
+            GatherAsync(plugin, Volume, cancellation.Token));
     }
 
     [Fact]
-    public async Task Capture_NullTarget_Throws()
+    public async Task Gather_MissingMediaRoot_Skips()
     {
         var plugin = new VolumeSerialPlugin(new FakeVolumeSerialApi(true, true, 1u));
 
-        await Assert.ThrowsAsync<ArgumentNullException>(() =>
-            plugin.CaptureAsync(null!, progress: null, CancellationToken.None));
+        var (result, properties) = await GatherAsync(plugin, null);
+        Assert.True(result.Skipped);
+        Assert.Empty(properties);
     }
 
     [Fact]
@@ -129,13 +143,13 @@ public sealed class VolumeSerialPluginTests
     {
         var plugin = new VolumeSerialPlugin(new FakeVolumeSerialApi(true, true, 0x1234ABCDu));
 
-        var capture = Assert.IsType<MediaTargetCapture>(await CaptureAsync(plugin));
+        var (result, _) = await GatherAsync(plugin, Volume);
+        var capture = Assert.IsType<MediaTargetCapture>(result.TargetCapture);
 
         Assert.Equal(VolumeSerialSchema.MetadataSchemaId, capture.Schema.Id);
         Assert.Equal(1, capture.Schema.Version);
         var field = Assert.Single(capture.Schema.Fields);
         Assert.Equal(VolumeSerialSchema.VolumeSerialNumber, field.Key);
-        Assert.Equal(MediaMetadataType.Text, field.Type);
         Assert.Null(plugin.Descriptor.PrimaryExtension);
     }
 
