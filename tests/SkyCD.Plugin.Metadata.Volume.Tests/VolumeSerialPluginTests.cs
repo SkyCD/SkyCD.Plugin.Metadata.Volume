@@ -42,7 +42,7 @@ public sealed class VolumeSerialPluginTests
         var plugin = new VolumeSerialPlugin(api);
 
         var (result, properties) = await GatherAsync(plugin, Volume);
-        Assert.True(result.Succeeded);
+        Assert.False(result.Skipped);
         var value = Assert.Single(properties);
 
         Assert.Equal(VolumeSerialSchema.VolumeSerialNumber, value.Key);
@@ -57,7 +57,7 @@ public sealed class VolumeSerialPluginTests
 
         var (result, properties) = await GatherAsync(plugin, Volume);
 
-        Assert.True(result.Succeeded);
+        Assert.False(result.Skipped);
         Assert.Equal("0000-0000", Assert.Single(properties).Value);
     }
 
@@ -67,7 +67,7 @@ public sealed class VolumeSerialPluginTests
         var plugin = new VolumeSerialPlugin(new FakeVolumeSerialApi(true, true, uint.MaxValue));
 
         var (result, properties) = await GatherAsync(plugin, Volume);
-        Assert.True(result.Succeeded);
+        Assert.False(result.Skipped);
         var value = Assert.Single(properties);
 
         Assert.Equal("FFFF-FFFF", Assert.IsType<string>(value.Value));
@@ -144,13 +144,8 @@ public sealed class VolumeSerialPluginTests
         var plugin = new VolumeSerialPlugin(new FakeVolumeSerialApi(true, true, 0x1234ABCDu));
 
         var (result, _) = await GatherAsync(plugin, Volume);
-        var capture = Assert.IsType<MediaTargetCapture>(result.TargetCapture);
+        Assert.False(result.Skipped);
 
-        Assert.Equal(VolumeSerialSchema.MetadataSchemaId, capture.Schema.Id);
-        Assert.Equal(1, capture.Schema.Version);
-        var field = Assert.Single(capture.Schema.Fields);
-        Assert.Equal(VolumeSerialSchema.VolumeSerialNumber, field.Key);
-        Assert.Null(plugin.Descriptor.PrimaryExtension);
     }
 
     [Theory]

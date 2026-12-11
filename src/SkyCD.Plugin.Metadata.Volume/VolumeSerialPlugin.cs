@@ -18,11 +18,9 @@ public sealed class VolumeSerialPlugin : IMetadataGatherer
 {
     public string SourceId => "SkyCD.Plugin.VolumeSerial";
     public string DisplayName => "Volume Serial";
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.Target;
-    public MediaTargetDescriptor TargetDescriptor => Descriptor;
 
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) => input.MediaRoot is { } mediaRoot && Supports(mediaRoot);
+    public bool IsSupported(MetadataGatheringInput input) =>
+        input.MediaRoot is { } mediaRoot && Supports(mediaRoot);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -40,8 +38,6 @@ public sealed class VolumeSerialPlugin : IMetadataGatherer
         this.api = api;
     }
 
-    public MediaTargetDescriptor Descriptor => new();
-
     public bool Supports(MediaTarget target) => target.Kind is MediaTargetKind.Volume or MediaTargetKind.OpticalDisc;
 
     public Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
@@ -54,10 +50,7 @@ public sealed class VolumeSerialPlugin : IMetadataGatherer
 
         cancellationToken.ThrowIfCancellationRequested();
         properties[VolumeSerialSchema.VolumeSerialNumber] = VolumeSerialSchema.Format(serial);
-        return Task.FromResult(MetadataGatheringResult.Success(SourceId) with
-        {
-            TargetCapture = new MediaTargetCapture(VolumeSerialSchema.Metadata)
-        });
+        return Task.FromResult(MetadataGatheringResult.Success(SourceId));
     }
 
     private static IVolumeSerialApi CreateDefaultApi()
