@@ -144,12 +144,12 @@ public sealed class VolumeSerialPluginTests
         var plugin = new VolumeSerialPlugin(new FakeVolumeSerialApi(true, true, 0x1234ABCDu));
 
         var (result, _) = await GatherAsync(plugin, Volume);
-        var capture = Assert.IsType<MediaTargetCapture>(result.TargetCapture);
+        Assert.False(result.Skipped);
 
-        Assert.Equal(VolumeSerialSchema.MetadataSchemaId, capture.SchemaId);
-        Assert.Equal(1, capture.SchemaVersion);
-        Assert.Equal(VolumeSerialSchema.VolumeSerialNumber, Assert.Single(capture.PropertyKeys));
-        Assert.Null(plugin.Descriptor.PrimaryExtension);
+        Assert.Equal(VolumeSerialSchema.MetadataSchemaId, plugin.TargetSchemaId);
+        Assert.Equal(1, plugin.TargetSchemaVersion);
+        Assert.Equal(VolumeSerialSchema.VolumeSerialNumber, Assert.Single(plugin.TargetPropertyKeys));
+        Assert.Null(((IMetadataGatherer)plugin).TargetFileExtension);
     }
 
     [Theory]

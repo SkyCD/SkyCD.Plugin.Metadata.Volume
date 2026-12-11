@@ -1,6 +1,5 @@
 using System;
 using System.Globalization;
-using SkyCD.SDK.Capabilities.Media;
 
 namespace SkyCD.Plugin.Metadata.Volume.Models;
 
@@ -19,10 +18,7 @@ public static class VolumeSerialSchema
     /// <summary>Filesystem volume serial number: upper-case <c>XXXX-XXXX</c> hexadecimal.</summary>
     public const string VolumeSerialNumber = "VolumeSerialNumber";
 
-    public static MediaTargetCapture Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
-    [
-        VolumeSerialNumber
-    ]);
+
 
     /// <summary>Formats the 32-bit serial in the documented, lossless <c>XXXX-XXXX</c> display form.</summary>
     public static string Format(uint volumeSerial) =>
