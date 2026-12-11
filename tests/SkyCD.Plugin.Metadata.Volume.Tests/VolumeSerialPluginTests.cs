@@ -146,10 +146,10 @@ public sealed class VolumeSerialPluginTests
         var (result, _) = await GatherAsync(plugin, Volume);
         Assert.False(result.Skipped);
 
-        Assert.Equal(VolumeSerialSchema.MetadataSchemaId, plugin.TargetSchemaId);
-        Assert.Equal(1, plugin.TargetSchemaVersion);
-        Assert.Equal(VolumeSerialSchema.VolumeSerialNumber, Assert.Single(plugin.TargetPropertyKeys));
-        Assert.Null(((IMetadataGatherer)plugin).TargetFileExtension);
+        Assert.Equal(VolumeSerialSchema.MetadataSchemaId, plugin.OutputSchemaId);
+        Assert.Equal(1, plugin.OutputSchemaVersion);
+        Assert.Equal(VolumeSerialSchema.VolumeSerialNumber, Assert.Single(plugin.OutputPropertyKeys));
+        Assert.Empty(((IMetadataGatherer)plugin).SupportedExtensions);
     }
 
     [Theory]

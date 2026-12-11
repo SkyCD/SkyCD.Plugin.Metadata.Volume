@@ -19,9 +19,9 @@ public sealed class VolumeSerialPlugin : IMetadataGatherer
     public string SourceId => "SkyCD.Plugin.VolumeSerial";
     public string DisplayName => "Volume Serial";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.Target;
-    public string TargetSchemaId => VolumeSerialSchema.MetadataSchemaId;
-    public int TargetSchemaVersion => VolumeSerialSchema.MetadataSchemaVersion;
-    public IReadOnlyList<string> TargetPropertyKeys => [VolumeSerialSchema.VolumeSerialNumber];
+    public string OutputSchemaId => VolumeSerialSchema.MetadataSchemaId;
+    public int OutputSchemaVersion => VolumeSerialSchema.MetadataSchemaVersion;
+    public IReadOnlyList<string> OutputPropertyKeys => [VolumeSerialSchema.VolumeSerialNumber];
 
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
         IDictionary<string, object> properties) => input.MediaRoot is { } mediaRoot && Supports(mediaRoot);
