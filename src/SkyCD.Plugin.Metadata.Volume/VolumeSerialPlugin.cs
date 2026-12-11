@@ -56,7 +56,7 @@ public sealed class VolumeSerialPlugin : IMetadataGatherer
         properties[VolumeSerialSchema.VolumeSerialNumber] = VolumeSerialSchema.Format(serial);
         return Task.FromResult(MetadataGatheringResult.Success(SourceId) with
         {
-            TargetCapture = new MediaTargetCapture(VolumeSerialSchema.Metadata)
+            TargetCapture = VolumeSerialSchema.Metadata
         });
     }
 

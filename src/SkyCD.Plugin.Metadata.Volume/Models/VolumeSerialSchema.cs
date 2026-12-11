@@ -19,9 +19,9 @@ public static class VolumeSerialSchema
     /// <summary>Filesystem volume serial number: upper-case <c>XXXX-XXXX</c> hexadecimal.</summary>
     public const string VolumeSerialNumber = "VolumeSerialNumber";
 
-    public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
+    public static MediaTargetCapture Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
-        new MediaMetadataField(VolumeSerialNumber)
+        VolumeSerialNumber
     ]);
 
     /// <summary>Formats the 32-bit serial in the documented, lossless <c>XXXX-XXXX</c> display form.</summary>
