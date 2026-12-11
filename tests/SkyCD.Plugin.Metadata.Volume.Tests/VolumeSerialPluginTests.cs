@@ -146,7 +146,6 @@ public sealed class VolumeSerialPluginTests
         var (result, _) = await GatherAsync(plugin, Volume);
         Assert.False(result.Skipped);
 
-        Assert.Empty(((IMetadataGatherer)plugin).SupportedExtensions);
     }
 
     [Theory]

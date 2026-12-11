@@ -18,10 +18,9 @@ public sealed class VolumeSerialPlugin : IMetadataGatherer
 {
     public string SourceId => "SkyCD.Plugin.VolumeSerial";
     public string DisplayName => "Volume Serial";
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.Target;
 
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) => input.MediaRoot is { } mediaRoot && Supports(mediaRoot);
+    public bool IsSupported(MetadataGatheringInput input) =>
+        input.MediaRoot is { } mediaRoot && Supports(mediaRoot);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
