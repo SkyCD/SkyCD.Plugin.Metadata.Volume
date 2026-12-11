@@ -12,13 +12,9 @@ namespace SkyCD.Plugin.Metadata.Volume.Models;
 /// </summary>
 public static class VolumeSerialSchema
 {
-    public const string MetadataSchemaId = "skycd.volume-serial";
-    public const int MetadataSchemaVersion = 1;
 
     /// <summary>Filesystem volume serial number: upper-case <c>XXXX-XXXX</c> hexadecimal.</summary>
     public const string VolumeSerialNumber = "VolumeSerialNumber";
-
-
 
     /// <summary>Formats the 32-bit serial in the documented, lossless <c>XXXX-XXXX</c> display form.</summary>
     public static string Format(uint volumeSerial) =>
