@@ -48,7 +48,3 @@ The property appears on the entry's Properties page (Alt+Enter). The read is rea
   - `dotnet build src/SkyCD.Plugin.Metadata.Volume/SkyCD.Plugin.Metadata.Volume.csproj -c Release`
   - `dotnet test tests/SkyCD.Plugin.Metadata.Volume.Tests/SkyCD.Plugin.Metadata.Volume.Tests.csproj -c Release`
 - The plugin tests never touch a real disc. They run the plugin against a fake volume query that returns a chosen serial or reports failure, which covers the genuine zero, the largest possible serial, an unsupported platform, a missing drive address and cancellation. The tests that call the Windows query directly return early on other platforms; on Windows they check that the thread error mode is restored and that the serial of the current volume converts back to the number it came from.
-
-## License
-
-[MIT](LICENSE).
