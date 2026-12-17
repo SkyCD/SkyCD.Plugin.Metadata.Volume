@@ -6,23 +6,25 @@
 
 # Volume Serial Number
 
-When Windows formats a disc or a drive partition, it gives that volume a volume serial number: a short identifier created at format time. Two discs can carry the same name, and the serial is what tells them apart. This plugin reads the identifier from the volume and stores it on the drive or disc entry in your catalog, so you can tell two identically named volumes apart later.
+When a filesystem is formatted or mounted, it gives the volume an identity: a short value created for that filesystem. Two discs can carry the same name, and the identity is what tells them apart. This plugin reads the identifier from the volume and stores it on the drive or disc entry in your catalog, so you can tell two identically named volumes apart later.
 
 ## What this plugin supports
 
-SkyCD reads the serial while it scans a drive or a disc and stores one property on that entry:
+SkyCD reads the identity while it scans a drive or a disc and stores one property on that entry:
 
-- `VolumeSerialNumber`: eight upper-case hexadecimal digits written as `1A2B-3C4D`, the same form the Windows `vol` command shows. The value comes from the volume itself and the form keeps all 32 bits, so nothing is lost and the text converts back to the original number.
+- `VolumeSerialNumber` on Windows: eight upper-case hexadecimal digits written as `1A2B-3C4D`, the same form the Windows `vol` command shows. The value comes from the volume itself and the form keeps all 32 bits, so nothing is lost and the text converts back to the original number. It is read with [GetVolumeInformationW](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-getvolumeinformationw).
+- `VolumeFilesystemId` on Linux and macOS: the platform filesystem identifier in upper-case hexadecimal form. On Linux it is the 64-bit filesystem ID reported by `stat -f -c %i`, written as two 8-digit groups such as `C85A9C21-7A47F411`. On macOS it is the filesystem volume UUID reported by `diskutil info -plist`, written in canonical form such as `3F2C1A98-1234-4ABC-9DEF-0123456789AB`.
 
-The property appears on the entry's Properties page (Alt+Enter). The read is read-only: it calls [GetVolumeInformationW](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-getvolumeinformationw), needs no administrator rights, and never opens a file on the disc.
+The property appears on the entry's Properties page (Alt+Enter). Every read is read-only, needs no administrator rights and never reads file contents. On Linux and macOS the plugin launches the system `stat` or `diskutil` command with bounded output and a short timeout; an unsupported or unreadable mount reports no value.
 
-### Not supported
+### Identity notes
 
-- Windows only. On another platform the plugin records nothing.
+- The Linux filesystem ID is the kernel's filesystem identifier. It is stable while the same filesystem stays mounted, and it is a filesystem identity rather than a hardware serial; it may collide across some network or virtual filesystems, so it is documented here as an identity for duplicate matching rather than a guaranteed globally unique key.
+- The macOS volume UUID is the filesystem volume UUID. Some filesystems do not expose one, in which case no value is written.
 - Only drives and optical discs receive the property. Folders, files and network locations are skipped.
 - A disc with no filesystem, such as an audio CD, produces no value. Neither does a drive that is missing, ejected or unreadable. The plugin never writes a placeholder for a value it could not read.
-- A volume that really reports the serial `0000-0000` stores that value, because a zero can be genuine.
-- The serial belongs to the filesystem, not to the hardware. It changes when you reformat the volume, and two different volumes can share one.
+- A Windows volume that really reports the serial `0000-0000` stores that value, because a zero can be genuine.
+- The identifier belongs to the filesystem, not to the hardware. It changes when you reformat the volume, and two different volumes can share one.
 - A drive scan only asks for the serial when the **Include Media Info** option is checked. That option is on by default.
 
 ## Installation

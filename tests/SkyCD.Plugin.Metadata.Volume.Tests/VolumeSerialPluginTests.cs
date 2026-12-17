@@ -18,10 +18,12 @@ public sealed class VolumeSerialPluginTests
         public bool IsSupported => isSupported;
         public string? RequestedRootPath { get; private set; }
 
-        public bool TryGetVolumeSerial(string rootPath, out uint volumeSerial)
+        public bool TryGetVolumeIdentity(string rootPath, out VolumeIdentity identity)
         {
             RequestedRootPath = rootPath;
-            volumeSerial = succeeds ? serial : 0;
+            identity = succeeds
+                ? new VolumeIdentity(VolumeSerialSchema.VolumeSerialNumber, VolumeSerialSchema.Format(serial))
+                : default;
             return succeeds;
         }
     }
