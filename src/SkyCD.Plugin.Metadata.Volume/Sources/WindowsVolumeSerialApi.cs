@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Text;
+using SkyCD.Plugin.Metadata.Volume.Models;
 
 namespace SkyCD.Plugin.Metadata.Volume.Sources;
 
@@ -16,9 +17,9 @@ internal sealed class WindowsVolumeSerialApi : IVolumeSerialApi
 
     public bool IsSupported => true;
 
-    public bool TryGetVolumeSerial(string rootPath, out uint volumeSerial)
+    public bool TryGetVolumeIdentity(string rootPath, out VolumeIdentity identity)
     {
-        volumeSerial = 0;
+        identity = default;
         if (string.IsNullOrWhiteSpace(rootPath))
         {
             return false;
@@ -32,7 +33,14 @@ internal sealed class WindowsVolumeSerialApi : IVolumeSerialApi
 
         try
         {
-            return GetVolumeInformation(rootPath, null, 0, out volumeSerial, out _, out _, null, 0);
+            if (!GetVolumeInformation(rootPath, null, 0, out var volumeSerial, out _, out _, null, 0))
+            {
+                return false;
+            }
+
+            identity = new VolumeIdentity(VolumeSerialSchema.VolumeSerialNumber,
+                VolumeSerialSchema.Format(volumeSerial));
+            return true;
         }
         finally
         {

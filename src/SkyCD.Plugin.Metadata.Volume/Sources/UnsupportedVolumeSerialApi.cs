@@ -11,9 +11,9 @@ internal sealed class UnsupportedVolumeSerialApi : IVolumeSerialApi
 
     public bool IsSupported => false;
 
-    public bool TryGetVolumeSerial(string rootPath, out uint volumeSerial)
+    public bool TryGetVolumeIdentity(string rootPath, out VolumeIdentity identity)
     {
-        volumeSerial = 0;
+        identity = default;
         return false;
     }
 }

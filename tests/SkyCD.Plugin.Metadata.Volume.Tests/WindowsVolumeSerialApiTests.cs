@@ -29,7 +29,7 @@ public sealed class WindowsVolumeSerialApiTests
                 ? Path.Combine(Path.GetTempPath(), "missing-volume-" + Guid.NewGuid().ToString("N"))
                 : Path.GetPathRoot(Path.GetTempPath())!;
 
-            var success = new WindowsVolumeSerialApi().TryGetVolumeSerial(root, out _);
+            var success = new WindowsVolumeSerialApi().TryGetVolumeIdentity(root, out _);
 
             Assert.Equal(!missingVolume, success);
             Assert.Equal(expectedMode, GetThreadErrorMode());
@@ -58,10 +58,9 @@ public sealed class WindowsVolumeSerialApiTests
         var api = new WindowsVolumeSerialApi();
         var root = Path.GetPathRoot(Path.GetTempPath())!;
 
-        Assert.True(api.TryGetVolumeSerial(root, out var serial));
-        var text = VolumeSerialSchema.Format(serial);
-        Assert.True(VolumeSerialSchema.TryParse(text, out var parsed));
-        Assert.Equal(serial, parsed);
+        Assert.True(api.TryGetVolumeIdentity(root, out var identity));
+        Assert.Equal(VolumeSerialSchema.VolumeSerialNumber, identity.Key);
+        Assert.True(VolumeSerialSchema.TryParse(identity.Value, out _));
     }
 
     [Fact]
@@ -77,9 +76,9 @@ public sealed class WindowsVolumeSerialApiTests
         var api = new WindowsVolumeSerialApi();
         var root = Path.GetPathRoot(Path.GetTempPath())!;
 
-        Assert.True(api.TryGetVolumeSerial(root, out var serial));
-        Assert.True(api.TryGetVolumeSerial(root, out var again));
-        Assert.Equal(serial, again);
+        Assert.True(api.TryGetVolumeIdentity(root, out var identity));
+        Assert.True(api.TryGetVolumeIdentity(root, out var again));
+        Assert.Equal(identity, again);
     }
 
     [Fact]
@@ -93,8 +92,8 @@ public sealed class WindowsVolumeSerialApiTests
         var api = new WindowsVolumeSerialApi();
         var missing = Path.Combine(Path.GetTempPath(), "missing-volume-" + Guid.NewGuid().ToString("N"));
 
-        Assert.False(api.TryGetVolumeSerial(missing, out var serial));
-        Assert.Equal(0u, serial);
+        Assert.False(api.TryGetVolumeIdentity(missing, out var identity));
+        Assert.Equal(default, identity);
     }
 
     [Fact]
@@ -107,6 +106,6 @@ public sealed class WindowsVolumeSerialApiTests
 
         var api = new WindowsVolumeSerialApi();
 
-        Assert.False(api.TryGetVolumeSerial(" ", out _));
+        Assert.False(api.TryGetVolumeIdentity(" ", out _));
     }
 }

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
-using SkyCD.Plugin.Metadata.Volume.Models;
 using SkyCD.Plugin.Metadata.Volume.Sources;
 
 namespace SkyCD.Plugin.Metadata.Volume;
@@ -45,11 +44,12 @@ public sealed class VolumeSerialPlugin : IMetadataGatherer
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (!api.IsSupported || input.MediaRoot is not { } mediaRoot || !Supports(mediaRoot) ||
-            string.IsNullOrWhiteSpace(mediaRoot.Location) || !api.TryGetVolumeSerial(mediaRoot.Location, out var serial))
+            string.IsNullOrWhiteSpace(mediaRoot.Location) ||
+            !api.TryGetVolumeIdentity(mediaRoot.Location, out var identity))
             return Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
         cancellationToken.ThrowIfCancellationRequested();
-        properties[VolumeSerialSchema.VolumeSerialNumber] = VolumeSerialSchema.Format(serial);
+        properties[identity.Key] = identity.Value;
         return Task.FromResult(MetadataGatheringResult.Success(SourceId));
     }
 
@@ -58,6 +58,11 @@ public sealed class VolumeSerialPlugin : IMetadataGatherer
         if (OperatingSystem.IsWindows())
         {
             return new WindowsVolumeSerialApi();
+        }
+
+        if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
+        {
+            return new UnixVolumeSerialApi();
         }
 
         return UnsupportedVolumeSerialApi.Instance;
