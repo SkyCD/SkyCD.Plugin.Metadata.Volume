@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
@@ -103,7 +104,7 @@ public sealed class VolumeSerialPluginTests
         var plugin = new VolumeSerialPlugin(new FakeVolumeSerialApi(true, true, 1u));
 
         Assert.True(plugin.IsSupported(Volume));
-        Assert.True(plugin.IsSupported(new MetadataGatheringInput { Path = "/dev/sr0" }));
+        Assert.True(plugin.IsSupported(new MetadataGatheringInput { Path = Path.GetPathRoot(Path.GetTempPath()) }));
         Assert.False(plugin.IsSupported(new MetadataGatheringInput { Path = "https://example.com/media" }));
     }
 
