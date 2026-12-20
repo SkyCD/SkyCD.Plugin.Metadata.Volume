@@ -34,7 +34,7 @@ public sealed class VolumeSerialPluginTests
     {
         using var input = new MetadataGatheringInput { Path = root?.Path };
         var properties = new Dictionary<string, object>();
-        var result = await plugin.GatherAsync(MetadataTarget.Text("volume"), properties, input, cancellationToken);
+        var result = await plugin.GatherAsync(input, properties, cancellationToken);
         return (result, properties);
     }
 
