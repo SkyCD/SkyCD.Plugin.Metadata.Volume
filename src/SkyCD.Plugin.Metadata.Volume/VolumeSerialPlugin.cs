@@ -19,7 +19,8 @@ public sealed class VolumeSerialPlugin : IMetadataGatherer
     public string DisplayName => "Volume Serial";
 
     public bool IsSupported(MetadataGatheringInput input) =>
-        input.MediaKind is MediaTargetKind.Volume or MediaTargetKind.OpticalDisc;
+        input.FileName is null && input.IndexSource is null &&
+        input.Path is { Length: > 0 } path && Uri.TryCreate(path, UriKind.Absolute, out var uri) && uri.IsFile;
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
