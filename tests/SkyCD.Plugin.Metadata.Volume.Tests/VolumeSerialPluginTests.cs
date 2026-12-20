@@ -11,7 +11,7 @@ namespace SkyCD.Plugin.Metadata.Volume.Tests;
 
 public sealed class VolumeSerialPluginTests
 {
-    private static readonly MediaTarget Volume = new(MediaTargetKind.Volume, "E:\\", "E:\\");
+    private static readonly MetadataGatheringInput Volume = new() { MediaKind = MediaTargetKind.Volume, Path = "E:\\", Name = "E:\\" };
 
     private sealed class FakeVolumeSerialApi(bool isSupported, bool succeeds, uint serial) : IVolumeSerialApi
     {
@@ -29,9 +29,9 @@ public sealed class VolumeSerialPluginTests
     }
 
     private static async Task<(MetadataGatheringResult Result, Dictionary<string, object> Properties)> GatherAsync(
-        VolumeSerialPlugin plugin, MediaTarget? root, CancellationToken cancellationToken = default)
+        VolumeSerialPlugin plugin, MetadataGatheringInput? root, CancellationToken cancellationToken = default)
     {
-        using var input = new MetadataGatheringInput { MediaRoot = root };
+        using var input = new MetadataGatheringInput { MediaKind = root?.MediaKind, Path = root?.Path };
         var properties = new Dictionary<string, object>();
         var result = await plugin.GatherAsync(MetadataTarget.Text("volume"), properties, input, cancellationToken);
         return (result, properties);
@@ -102,9 +102,9 @@ public sealed class VolumeSerialPluginTests
     {
         var plugin = new VolumeSerialPlugin(new FakeVolumeSerialApi(true, true, 1u));
 
-        Assert.True(plugin.Supports(Volume));
-        Assert.True(plugin.Supports(Volume with { Kind = MediaTargetKind.OpticalDisc }));
-        Assert.False(plugin.Supports(Volume with { Kind = MediaTargetKind.Folder }));
+        Assert.True(plugin.IsSupported(Volume));
+        Assert.True(plugin.IsSupported(new MetadataGatheringInput { MediaKind = MediaTargetKind.OpticalDisc }));
+        Assert.False(plugin.IsSupported(new MetadataGatheringInput { MediaKind = MediaTargetKind.Folder }));
     }
 
     [Fact]
@@ -113,7 +113,7 @@ public sealed class VolumeSerialPluginTests
         var api = new FakeVolumeSerialApi(true, true, 0x1234ABCDu);
         var plugin = new VolumeSerialPlugin(api);
 
-        var (result, properties) = await GatherAsync(plugin, Volume with { Location = null });
+        var (result, properties) = await GatherAsync(plugin, new MetadataGatheringInput { MediaKind = MediaTargetKind.Volume });
         Assert.True(result.Skipped);
         Assert.Empty(properties);
         Assert.Null(api.RequestedRootPath);
