@@ -19,7 +19,8 @@ public sealed class VolumeSerialPlugin : IMetadataGatherer
     public string DisplayName => "Volume Serial";
 
     public bool IsSupported(MetadataGatheringInput input) =>
-        input.MediaRoot is { } mediaRoot && Supports(mediaRoot);
+        input.FileName is null && input.IndexSource is null &&
+        input.Path is { Length: > 0 } path && Uri.TryCreate(path, UriKind.Absolute, out var uri) && uri.IsFile;
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -37,15 +38,13 @@ public sealed class VolumeSerialPlugin : IMetadataGatherer
         this.api = api;
     }
 
-    public bool Supports(MediaTarget target) => target.Kind is MediaTargetKind.Volume or MediaTargetKind.OpticalDisc;
-
     public Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
         MetadataGatheringInput input, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (!api.IsSupported || input.MediaRoot is not { } mediaRoot || !Supports(mediaRoot) ||
-            string.IsNullOrWhiteSpace(mediaRoot.Location) ||
-            !api.TryGetVolumeIdentity(mediaRoot.Location, out var identity))
+        if (!api.IsSupported || !IsSupported(input) ||
+            string.IsNullOrWhiteSpace(input.Path) ||
+            !api.TryGetVolumeIdentity(input.Path, out var identity))
             return Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
         cancellationToken.ThrowIfCancellationRequested();

@@ -25,7 +25,7 @@ internal sealed class UnixVolumeSerialApi : IVolumeSerialApi
     public bool TryGetVolumeIdentity(string rootPath, out VolumeIdentity identity)
     {
         identity = default;
-        if (string.IsNullOrWhiteSpace(rootPath))
+        if (string.IsNullOrWhiteSpace(rootPath) || !IsMountedRoot(rootPath))
         {
             return false;
         }
@@ -57,6 +57,14 @@ internal sealed class UnixVolumeSerialApi : IVolumeSerialApi
         }
 
         return false;
+    }
+
+    private static bool IsMountedRoot(string path)
+    {
+        if (!Path.IsPathFullyQualified(path)) return false;
+        var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+        return DriveInfo.GetDrives().Any(drive => string.Equals(
+            Path.TrimEndingDirectorySeparator(drive.RootDirectory.FullName), root, StringComparison.Ordinal));
     }
 
     internal static bool TryParseLinuxFilesystemId(string? output, out string identity)

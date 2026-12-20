@@ -79,6 +79,21 @@ public sealed class UnixVolumeSerialApiTests
     }
 
     [Fact]
+    public void TryGetVolumeIdentity_OrdinaryDirectory_IsNotAMountRoot()
+    {
+        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS()) return;
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            Assert.False(new UnixVolumeSerialApi().TryGetVolumeIdentity(directory.FullName, out _));
+        }
+        finally
+        {
+            directory.Delete();
+        }
+    }
+
+    [Fact]
     public void TryGetVolumeIdentity_MissingOrBlankRoot_ReturnsNoValue()
     {
         if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS())
