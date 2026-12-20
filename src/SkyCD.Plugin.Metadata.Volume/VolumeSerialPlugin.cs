@@ -22,10 +22,6 @@ public sealed class VolumeSerialPlugin : IMetadataGatherer
         input.FileName is null && input.IndexSource is null &&
         input.Path is { Length: > 0 } path && Uri.TryCreate(path, UriKind.Absolute, out var uri) && uri.IsFile;
 
-    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
-        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
-        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
-
     private readonly IVolumeSerialApi api;
 
     public VolumeSerialPlugin()
@@ -38,8 +34,8 @@ public sealed class VolumeSerialPlugin : IMetadataGatherer
         this.api = api;
     }
 
-    public Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
-        MetadataGatheringInput input, CancellationToken cancellationToken)
+    public Task<MetadataGatheringResult> GatherAsync(MetadataGatheringInput input, IDictionary<string, object> properties,
+        CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (!api.IsSupported || !IsSupported(input) ||
