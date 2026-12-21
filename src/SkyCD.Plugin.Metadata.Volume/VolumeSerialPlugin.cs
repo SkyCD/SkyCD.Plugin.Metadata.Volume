@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.Volume.Sources;
 
 namespace SkyCD.Plugin.Metadata.Volume;
@@ -13,7 +13,7 @@ namespace SkyCD.Plugin.Metadata.Volume;
 /// no capture, so a genuinely reported zero serial is never stored as a failure and a failure never fabricates
 /// a placeholder. The plugin degrades to a no-op on unsupported platforms.
 /// </summary>
-public sealed class VolumeSerialPlugin : IMetadataGatherer
+public sealed class VolumeSerialPlugin : IMetadataGathererCapability
 {
     public string SourceId => "SkyCD.Plugin.VolumeSerial";
     public string DisplayName => "Volume Serial";
